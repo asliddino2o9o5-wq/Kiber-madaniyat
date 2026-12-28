@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kiber Qalqon — Kiberxavfsizlik Viktorinasi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #050b18;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-2: rgba(30, 41, 59, 0.62);
+      --glass-border: rgba(148, 163, 184, 0.2);
+      --glass-highlight: rgba(255, 255, 255, 0.12);
+      --primary: #10b981;
+      --primary-2: #06b6d4;
+      --gold: #fbbf24;
+      --gold-2: #f97316;
+      --danger: #f43f5e;
+      --text: #f8fafc;
+      --text-soft: #94a3b8;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 36px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Modern Ambient Cyber-Aurora Background */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aurora::before,
+    .aurora::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.36;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .aurora::before {
+      top: -90px;
+      left: -80px;
+      background: radial-gradient(circle, #06b6d4, #10b981);
+    }
+    .aurora::after {
+      bottom: -80px;
+      right: -90px;
+      background: radial-gradient(circle, #6366f1, #0ea5e9);
+      animation-delay: -5s;
+    }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(35px, 28px) scale(1.12); }
+    }
+
+    /* Snowfall */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -10px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+      12% { opacity: 0.75; }
+      88% { opacity: 0.75; }
+      100% { transform: translateY(105vh) translateX(24px); opacity: 0; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .screen {
+      display: none;
+      animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen.active { display: block; }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Modern Glass Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    /* Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.38);
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      max-width: 175px;
+    }
+    .avatar-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .user-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tree Stage */
+    .tree-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 10px 6px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.16), transparent 72%);
+      margin-bottom: 14px;
+    }
+    .tree-svg { width: 176px; height: 176px; overflow: visible; }
+    .tree-svg.compact { width: 108px; height: 108px; }
+    .ornament {
+      fill: #1e293b;
+      stroke: #475569;
+      stroke-width: 1.5;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .ornament.lit {
+      stroke: #ffffff;
+      stroke-width: 2;
+      filter: drop-shadow(0 0 9px currentColor);
+      animation: glowPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .star-top {
+      fill: #334155;
+      transition: all 0.4s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .star-top.lit {
+      fill: #fde047;
+      filter: drop-shadow(0 0 16px #fbbf24);
+      animation: glowPop 0.7s ease;
+    }
+    @keyframes glowPop {
+      0% { transform: scale(0.5); }
+      65% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+
+    .sub { color: var(--text-soft); font-size: 13.5px; line-height: 1.5; }
+    .center { text-align: center; }
+
+    /* KPI Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 13px 10px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      background: linear-gradient(135deg, #fde047, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kpi-val.green {
+      background: linear-gradient(135deg, #4ade80, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kpi-val.red {
+      background: linear-gradient(135deg, #fb7185, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kpi-val.cyan {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kpi-lbl {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* Topic Pills */
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .topic-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 10px;
+      border-radius: 11px;
+    }
+
+    /* Modern Tactile Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 17px 18px;
+      font-size: 16.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      color: #02131d;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { left: -120%; }
+      35%, 100% { left: 160%; }
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f97316 100%);
+      color: #1c0f02;
+      box-shadow: 0 12px 26px rgba(249, 115, 22, 0.34);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+    .btn-sm {
+      width: auto;
+      padding: 9px 13px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Quiz HUD & Ring Timer */
+    .quiz-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .badge.gold {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: #fef08a;
+    }
+
+    .ring-timer {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+    .ring-timer svg {
+      width: 52px;
+      height: 52px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 4.5;
+    }
+    .ring-fg {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 138.2;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.95s linear, stroke 0.25s ease;
+    }
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .ring-timer.urgent .ring-fg { stroke: #f43f5e; }
+    .ring-timer.urgent .ring-text { color: #fda4af; animation: urgentPulse 0.6s infinite; }
+    @keyframes urgentPulse { 50% { transform: scale(1.14); } }
+
+    .step-dots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .step-dot {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background 0.25s ease;
+    }
+    .step-dot.current { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .step-dot.ok { background: #10b981; }
+    .step-dot.bad { background: #f43f5e; }
+
+    .quiz-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .q-topic-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde047;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .q-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.48;
+      margin-bottom: 16px;
+      color: #f8fafc;
+    }
+
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 17px;
+      padding: 15px 14px;
+      color: var(--text);
+      font-size: 14.8px;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.985);
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .opt-key {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13.5px;
+    }
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+    }
+    .opt-btn.correct .opt-key { background: #10b981; border-color: #10b981; color: #022c22; }
+    .opt-btn.wrong {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: #f43f5e;
+    }
+    .opt-btn.wrong .opt-key { background: #f43f5e; border-color: #f43f5e; color: #fff; }
+
+    .feedback {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 18px;
+      display: none;
+      line-height: 1.5;
+      font-size: 13.8px;
+    }
+    .feedback.show { display: block; animation: screenIn 0.22s ease; }
+    .feedback.ok {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1.5px solid rgba(16, 185, 129, 0.5);
+    }
+    .feedback.bad {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1.5px solid rgba(244, 63, 94, 0.5);
+    }
+    .feedback-title { font-weight: 900; font-size: 15.5px; margin-bottom: 5px; }
+
+    /* Result Screen */
+    .medal-ring {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251,191,36,0.28), rgba(16,185,129,0.12));
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 48px;
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.25);
+    }
+    .res-score {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fde047, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .res-rank { font-size: 21px; font-weight: 900; margin: 2px 0 6px; }
+
+    /* Confetti */
+    .confetti-box {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      top: -20px;
+      animation: confettiDrop 2.6s ease-out forwards;
+    }
+    @keyframes confettiDrop {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(560deg); opacity: 0; }
+    }
+
+    /* Admin Dashboard */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 15px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .status-banner.online {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: #a7f3d0;
+    }
+    .status-banner.local {
+      background: rgba(251, 191, 36, 0.13);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fef08a;
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 11px 8px;
+      border-radius: 13px;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #02131d;
+      box-shadow: 0 6px 16px rgba(6, 182, 212, 0.3);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 5px;
+      border-radius: 14px;
+      margin: 10px 0 13px;
+    }
+    .filter-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fef08a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .participant-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .participant-card:active { transform: scale(0.985); border-color: #38bdf8; }
+    .p-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .p-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .p-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .p-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-id { font-size: 11.5px; color: var(--text-soft); }
+    .p-score {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde047;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .p-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .m-chip {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 9px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .m-chip.ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .m-chip.bad { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+
+    .attempt-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .attempt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+    }
+    .ans-card {
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.48;
+    }
+    .ans-card.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+    }
+    .ans-card.bad {
+      background: rgba(244, 63, 94, 0.13);
+      border: 1px solid rgba(244, 63, 94, 0.42);
+    }
+
+    .missed-card {
+      background: rgba(244, 63, 94, 0.11);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .err-bar-bg {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .err-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fb923c, #f43f5e);
+      border-radius: 99px;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      background: rgba(2, 6, 23, 0.72);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: #38bdf8;
+    }
+
+    .q-row {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .q-row-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 99;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <div class="snow-layer" id="snow"></div>
+  <div class="confetti-box" id="confetti"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+
+    <!-- 1. BOSH SAHIFA -->
+    <section id="screen-home" class="screen active">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark">🛡️</div>
+          <div>
+            <div class="brand-title">Kiber Qalqon</div>
+            <div class="brand-sub">Yangi yil kiber-viktorinasi</div>
+          </div>
+        </div>
+        <div class="user-chip">
+          <div class="avatar-dot" id="user-avatar">M</div>
+          <span class="user-name" id="user-name">Mehmon</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tree-stage">
+          <div id="home-tree"></div>
+          <p class="sub center" style="margin-top:8px; max-width:300px;">
+            Har bir to'g'ri javobda archadagi <b style="color:#fde047;">bitta o'yinchoq yonadi</b>. 10/10 ballda oltin yulduz porlaydi!
+          </p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val" id="home-best">0 / 10</div>
+            <div class="kpi-lbl">Eng yaxshi natija</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val cyan" id="home-games">0</div>
+            <div class="kpi-lbl">O'ynalgan o'yinlar</div>
+          </div>
+        </div>
+
+        <div class="topics">
+          <span class="topic-pill">📞 Firibgar qo'ng'iroqlar</span>
+          <span class="topic-pill">💬 SMS kod</span>
+          <span class="topic-pill">🔗 Soxta havolalar</span>
+          <span class="topic-pill">💸 2x pul sxemalari</span>
+          <span class="topic-pill">🎁 Soxta yutuqlar</span>
+          <span class="topic-pill">🔐 Parol va 2FA</span>
+        </div>
+
+        <div class="stack">
+          <button id="btn-start" class="btn btn-primary">🎄 O'yinni boshlash • 10 savol</button>
+          <button id="btn-admin" class="btn btn-ghost" style="display:none;">⚙️ Admin panel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VIKTORINA EKRANI -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-hud">
+        <div class="hud-badges">
+          <span class="badge" id="quiz-num">Savol 1 / 10</span>
+          <span class="badge gold" id="quiz-score">🎄 0 / 10</span>
+        </div>
+        <div class="ring-timer" id="ring-timer">
+          <svg viewBox="0 0 50 50">
+            <circle class="ring-bg" cx="25" cy="25" r="22"></circle>
+            <circle class="ring-fg" id="ring-fg" cx="25" cy="25" r="22"></circle>
+          </svg>
+          <div class="ring-text" id="ring-text">20</div>
+        </div>
+      </div>
+
+      <div class="step-dots" id="step-dots"></div>
+
+      <div class="card" style="padding:18px 16px;">
+        <div class="quiz-top-row">
+          <div>
+            <span class="q-topic-tag" id="q-topic">Mavzu</span>
+            <div class="sub" style="font-size:12px;">
+              Yongan o'yinchoqlar: <b id="lit-count" style="color:#fde047;">0</b> / 10
+            </div>
+          </div>
+          <div id="quiz-tree"></div>
+        </div>
+
+        <div class="q-text" id="q-text">Savol yuklanmoqda...</div>
+        <div class="options" id="options-box"></div>
+
+        <div class="feedback" id="feedback-box">
+          <div class="feedback-title" id="feedback-title"></div>
+          <div id="feedback-desc"></div>
+          <button id="btn-next" class="btn btn-gold" style="margin-top:13px;">Keyingi savol ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NATIJA EKRANI -->
+    <section id="screen-result" class="screen">
+      <div class="card center">
+        <div class="medal-ring" id="res-badge">🛡️</div>
+        <div class="res-score" id="res-score">0 / 10</div>
+        <div class="res-rank" id="res-rank">Daraja</div>
+        <p class="sub" id="res-note" style="margin-bottom:8px;"></p>
+
+        <div class="tree-stage" style="margin:6px 0 14px;">
+          <div id="result-tree"></div>
+        </div>
+
+        <div class="stack">
+          <button id="btn-share" class="btn btn-gold">📤 Do'stga ulashish</button>
+          <button id="btn-replay" class="btn btn-primary">🔄 Yana o'ynash</button>
+          <button id="btn-home" class="btn btn-ghost">🏠 Bosh sahifa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ADMIN DASHBOARD -->
+    <section id="screen-admin" class="screen">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark" style="background:linear-gradient(135deg,#38bdf8,#6366f1);">⚙️</div>
+          <div>
+            <div class="brand-title">Admin panel</div>
+            <div class="brand-sub">Boshqaruv va tahlil</div>
+          </div>
+        </div>
+        <button id="btn-admin-back" class="btn btn-ghost btn-sm">⬅️ Orqaga</button>
+      </div>
+
+      <div id="admin-status-banner" class="status-banner online"></div>
+
+      <div class="seg-tabs">
+        <button class="tab-btn active" data-tab="participants">👥 Qatnashchilar</button>
+        <button class="tab-btn" data-tab="stats">📊 Umumiy</button>
+        <button class="tab-btn" data-tab="questions">📝 Savollar</button>
+        <button class="tab-btn" data-tab="form">➕ Qo'shish</button>
+      </div>
+
+      <!-- TAB 1: QATNASHCHILAR -->
+      <div id="tab-participants" class="card">
+        <div id="participants-list-view">
+          <div class="field">
+            <input id="adm-p-search" placeholder="🔍 Ism yoki Telegram ID bo'yicha qidirish..." />
+          </div>
+          <p class="sub" style="font-size:12px; margin-bottom:11px;">
+            Qatnashchi kartasini bosing — nechta to'g'ri topgani va qaysi savollarda xato qilgani to'liq ochiladi.
+          </p>
+          <div id="adm-participants-list"></div>
+        </div>
+
+        <div id="participant-detail-view" style="display:none;">
+          <button id="btn-back-to-participants" class="btn btn-ghost btn-sm" style="margin-bottom:13px;">
+            ⬅️ Qatnashchilar ro'yxatiga
+          </button>
+          <div id="participant-detail-header"></div>
+          <div class="filter-pills">
+            <button class="filter-btn active" data-filter="wrong">❌ Faqat xatolar</button>
+            <button class="filter-btn" data-filter="all">📋 Barcha javoblar</button>
+          </div>
+          <div id="participant-attempts-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: UMUMIY STATISTIKA -->
+      <div id="tab-stats" class="card" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val cyan" id="adm-users">0</div>
+            <div class="kpi-lbl">Qatnashchilar</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val green" id="adm-games">0</div>
+            <div class="kpi-lbl">Jami o'yinlar</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" id="adm-avg">0</div>
+            <div class="kpi-lbl">O'rtacha ball</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val cyan" id="adm-qtotal">50</div>
+            <div class="kpi-lbl">Savollar bazasi</div>
+          </div>
+        </div>
+        <div style="font-size:15.5px; font-weight:800; margin:6px 0 10px;">❌ Eng ko'p xato qilingan savollar (Top 5)</div>
+        <div id="adm-missed"></div>
+      </div>
+
+      <!-- TAB 3: SAVOLLAR -->
+      <div id="tab-questions" class="card" style="display:none;">
+        <div class="field">
+          <input id="adm-search" placeholder="🔍 Savol yoki mavzu bo'yicha qidirish..." />
+        </div>
+        <div id="adm-qlist"></div>
+      </div>
+
+      <!-- TAB 4: SAVOL QO'SHISH / TAHRIRLASH -->
+      <div id="tab-form" class="card" style="display:none;">
+        <div id="form-heading" style="font-size:18px; font-weight:900; margin-bottom:12px;">Yangi savol qo'shish</div>
+        <input type="hidden" id="edit-id" value="" />
+        <div class="field">
+          <label>Mavzu</label>
+          <select id="f-topic">
+            <option>Firibgar qo'ng'iroqlar</option>
+            <option>SMS kodni so'rash</option>
+            <option>Soxta havolalar</option>
+            <option>"Pulni ikki baravar qilish" sxemalari</option>
+            <option>Soxta yutuqlar</option>
+            <option>Parol va ikki bosqichli himoya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Savol matni</label>
+          <textarea id="f-text" rows="3" placeholder="Savol matnini yozing..."></textarea>
+        </div>
+        <div class="field"><label>A variant</label><input id="f-opt0" placeholder="1-variant" /></div>
+        <div class="field"><label>B variant</label><input id="f-opt1" placeholder="2-variant" /></div>
+        <div class="field"><label>C variant</label><input id="f-opt2" placeholder="3-variant" /></div>
+        <div class="field"><label>D variant</label><input id="f-opt3" placeholder="4-variant" /></div>
+        <div class="field">
+          <label>To'g'ri javob</label>
+          <select id="f-correct">
+            <option value="0">A variant</option>
+            <option value="1">B variant</option>
+            <option value="2">C variant</option>
+            <option value="3">D variant</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Qisqa izoh</label>
+          <textarea id="f-exp" rows="2" placeholder="Nega bu javob to'g'ri?"></textarea>
+        </div>
+        <div class="stack">
+          <button id="btn-save-q" class="btn btn-primary">💾 Saqlash</button>
+          <button id="btn-cancel-q" class="btn btn-ghost" style="display:none;">Bekor qilish</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // SOZLAMALAR
+    // =========================================================================
+    const CONFIG = {
+      BOT_USERNAME: "Kiber_Madaniyatbot",
+      // Render.com serverida o'zi avtomatik ishlaydi (bo'sh qoldiring).
+      API_BASE_URL: "",
+      ADMIN_IDS: [8462252024],
+      QUESTIONS_PER_GAME: 10,
+      TIME_PER_QUESTION: 20
+    };
+
+    // 50 ta kiberxavfsizlik savollari bazasi (lokal zaxira)
+    const DEFAULT_QUESTIONS = [
+  {
+    "id": 1,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "O'zini bank xavfsizlik xizmati xodimi deb tanishtirgan shaxs kartangizdan pul yechilayotganini aytib, uni 'himoyalash' uchun karta raqami va SMS kodni so'radi. Nima qilasiz?",
+    "options": [
+      "Faqat karta raqamini aytaman, SMS kodni keyinroq aytaman",
+      "Uning ism-familiyasini so'rab, ishonch hosil qilgach kodni aytaman",
+      "Pulimni saqlab qolish uchun aytgan ma'lumotlarini tezda beraman",
+      "Darhol aloqani uzib, bankning rasmiy ishonch raqamiga o'zim qo'ng'iroq qilaman"
+    ],
+    "correct_index": 3,
+    "explanation": "Bank xodimlari hech qachon qo'ng'iroq qilib SMS kod, PIN yoki kartaning to'liq ma'lumotlarini so'ramaydi. Shubhali qo'ng'iroqni darhol uzing.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 2,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "Notanish raqamdan qo'ng'iroq qilib, 'Yaqiningiz avtohalokatga uchradi, jarima uchun zudlik bilan pul o'tkazing' deyishdi. Birinchi qadamingiz nima bo'lishi kerak?",
+    "options": [
+      "Vahimaga tushmasdan aloqani uzib, o'sha yaqinimga to'g'ridan-to'g'ri qo'ng'iroq qilib tekshiraman",
+      "Avval yarim pulini o'tkazib, qolganini keyin beraman",
+      "Qo'ng'iroq qilgan odamdan pasport rasmini so'rab, keyin pul tashlayman",
+      "Tezroq yordam berish uchun aytilgan kartaga pul o'tkazaman"
+    ],
+    "correct_index": 0,
+    "explanation": "Firibgarlar shoshirish va qo'rquv orqali mantiqiy fikrlashni to'xtatishga urinadi. Har doim yaqiningizga o'zingiz qo'ng'iroq qilib vaziyatni aniqlang.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 3,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "Qo'ng'iroq qilgan shaxs o'zini huquq-tartibot organi xodimi deb tanishtirib, telefoningizga 'maxsus himoya ilovasi' (.apk) o'rnatishni talab qildi. Bu qanday holat?",
+    "options": [
+      "Aniq firibgarlik — begona odam talabi bilan hech qanday ilova o'rnatmayman",
+      "Rasmiy tekshiruv bo'lgani uchun ilovani darhol o'rnatish kerak",
+      "Agar u Telegram orqali guvohnoma rasmini tashlasa, ishonish mumkin",
+      "Faqat 5 daqiqaga o'rnatib, keyin o'chirib tashlasa xavfsiz"
+    ],
+    "correct_index": 0,
+    "explanation": "Rasmiy organlar telefon orqali .apk yoki masofadan boshqarish ilovalarini o'rnatishni so'ramaydi. Soxta guvohnoma rasmini yasash juda oson.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 4,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "Telefon firibgarlari suhbat davomida nega sizga 'hech kimga aytmang, aloqani uzmang, zudlik bilan bajaring' deb bosim o'tkazadi?",
+    "options": [
+      "Aloqa uzilib qolsa, kartangiz butunlay bloklanib qolishi sababli",
+      "Maxfiy davlat dasturi doirasida ishlayotgani uchun",
+      "O'ylab olishga va boshqalar bilan maslahatlashishga vaqt bermaslik uchun",
+      "Bank tizimi sekin ishlagani uchun vaqtni tejash maqsadida"
+    ],
+    "correct_index": 2,
+    "explanation": "Sun'iy shoshqaloqlik va maxfiylik talabi — ijtimoiy muhandislik (firibgarlik) ning eng asosiy belgisidir.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 5,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "O'zini mobil operator xodimi deb tanishtirgan shaxs 'SIM-kartangiz muddati bugun tugaydi, uzaytirish uchun kelgan kodni ayting' dedi. To'g'ri javob qaysi?",
+    "options": [
+      "Boshqa raqamimning kodini berib turaman",
+      "Operatorga ishonib, shaxsiy kabinet parolimni ham aytaman",
+      "Raqamim o'chib qolmasligi uchun SMS kodni aytib beraman",
+      "SIM-kartaning bunday amal qilish muddati yo'q, bu firibgarlik — aloqani uzaman"
+    ],
+    "correct_index": 3,
+    "explanation": "Bu keng tarqalgan sxema: kodni aytsangiz, firibgar sizning raqamingizga qo'ng'iroq va SMSlarni yo'naltirishni (pereadresatsiya) yoqib oladi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 6,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "Telegram orqali bank logotipi qo'yilgan akkauntdan audio yoki video qo'ng'iroq qilib, kredit rasmiylashtirilganini aytishdi. Qanday yo'l tutasiz?",
+    "options": [
+      "Kreditni bekor qilish uchun ular aytgan hisobga pul o'tkazaman",
+      "Bank logotipi borligi uchun ishonib, ma'lumotlarimni beraman",
+      "Banklar messenjer orqali rasmiy qo'ng'iroq qilmaydi — akkauntni bloklab shikoyat yuboraman",
+      "Ekranimni namoyish (screen share) qilib, bank ilovamni ko'rsataman"
+    ],
+    "correct_index": 2,
+    "explanation": "Firibgarlar Telegramda istalgan bank logotipini profil rasmi qilib qo'yishi mumkin. Bank bilan faqat rasmiy qisqa raqam yoki ilova orqali bog'laning.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 7,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "Onlayn e'longa narsa sotishga qo'ydingiz. 'Xaridor' qo'ng'iroq qilib, pulni o'tkazish uchun kartangiz amal qilish muddati va telefonimga kelgan kodni so'radi. Nima deysiz?",
+    "options": [
+      "Xaridor uzoqda bo'lgani uchun barcha ma'lumotni berish kerak",
+      "Tezroq sotish uchun muddat va kodni aytib yuboraman",
+      "Pul qabul qilish uchun faqat 16 xonali karta raqami yetarli, boshqa ma'lumot bermayman",
+      "Kartada kam pul borligi uchun kodni aytish xavfsiz"
+    ],
+    "correct_index": 2,
+    "explanation": "Sizga pul tushirib berish uchun hech qachon karta amal qilish muddati, CVV yoki SMS kod kerak bo'lmaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 8,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "Qo'ng'iroq qilgan shaxs 'AnyDesk' yoki 'TeamViewer' dasturini yuklab olib, ekrandagi kodni aytishni so'radi. Bu nimaga olib keladi?",
+    "options": [
+      "Firibgar telefonimni masofadan to'liq boshqarib, bank ilovalarimdan pul yechib oladi",
+      "Faqat ekran rasmini ko'radi, boshqa hech narsa qila olmaydi",
+      "Telefonimdagi viruslarni bepul tozalab beradi",
+      "Bank kartamning himoyasini kuchaytirib beradi"
+    ],
+    "correct_index": 0,
+    "explanation": "Masofadan boshqarish dasturlari begona odamga telefoningizni o'z qo'lida turgandek boshqarish va SMSlarni o'qish imkonini beradi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 9,
+    "topic": "Firibgar qo'ng'iroqlar",
+    "text": "Sizga qo'ng'iroq qilgan notanish kishi sizning to'liq ism-familiyangiz va yashash shahringizni aniq aytdi. Bu uning haqiqiy bank xodimi ekanligini anglatadimi?",
+    "options": [
+      "Ha, faqat bank xodimlari shunday aniq ma'lumotlarni biladi",
+      "Yo'q, ochiq manbalar yoki sizib chiqqan bazalardan bunday ma'lumotlarni firibgarlar ham topa oladi",
+      "Ha, agar tug'ilgan sanamni ham aytsa, 100% ishonish mumkin",
+      "Faqat o'zbek tilida ravon gapirsa, firibgar emas"
+    ],
+    "correct_index": 1,
+    "explanation": "Firibgarlar ishonch qozonish uchun ijtimoiy tarmoqlar yoki eski bazalardagi ism, shahar kabi ma'lumotlardan foydalanadi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 10,
+    "topic": "SMS kodni so'rash",
+    "text": "Yaqin do'stingizning Telegram akkauntidan 'Menga tasodifan sening raqamingga SMS kod ketib qoldi, tez yuborib yubor' degan xabar keldi. Nima qilasiz?",
+    "options": [
+      "Avval 'kim bu?' deb Telegramda so'rab, keyin kodni beraman",
+      "Do'stim bo'lgani uchun kodni darhol yozib yuboraman",
+      "Kodni bermayman va do'stimga telefon qilib, akkaunti buzilmaganini tekshiraman",
+      "Kodni skrinshot qilib tashlayman, matn qilib yozmayman"
+    ],
+    "correct_index": 2,
+    "explanation": "Do'stingizning akkaunti buzilgan bo'lishi mumkin. Kodni bersangiz, endi sizning akkauntingiz yoki bank ilovangiz ham egallab olinadi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 11,
+    "topic": "SMS kodni so'rash",
+    "text": "Bankdan kelgan bir martalik SMS kod (OTP) aslida nima uchun mo'ljallangan?",
+    "options": [
+      "Xavfsizlik xizmatiga o'z shaxsingizni isbotlab aytib berish uchun",
+      "To'lov, kirish yoki kartani ulash amaliyotini faqat karta egasi tasdiqlashi uchun",
+      "Bank xodimiga mijozni ro'yxatdan o'tkazishda yordam berish uchun",
+      "Kartaga pul qabul qilishni tezlashtirish uchun"
+    ],
+    "correct_index": 1,
+    "explanation": "Bir martalik SMS kod — bu sizning elektron imzongiz. Uni boshqa odamga aytish kartangiz kalitini berish bilan barobar.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 12,
+    "topic": "SMS kodni so'rash",
+    "text": "Siz hech qanday operatsiya qilmagan paytingizda bank yoki Telegramdan tasdiqlash SMS kodi keldi. Bu nimani anglatadi?",
+    "options": [
+      "Hech qanday xavf yo'q, telefonga parol qo'yish ham shart emas",
+      "Tizim yangilanayotgani uchun shunchaki xabar kelgan",
+      "Kimdir mening akkauntim yoki kartamga kirishga urinmoqda — kodni hech kimga bermayman",
+      "Kodni qo'ng'iroq qilib so'ragan birinchi odamga aytishim kerak"
+    ],
+    "correct_index": 2,
+    "explanation": "Kutilmagan tasdiqlash kodi — begona shaxs sizning hisobingizga kirishga urinayotganining belgisi. Parol va 2FA himoyasini tekshiring.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 13,
+    "topic": "SMS kodni so'rash",
+    "text": "Telegramda bir bot 'Ovoz berish uchun raqamingizni va kelgan 5 xonali kodni kiriting' deb so'radi. Oqibati qanday bo'ladi?",
+    "options": [
+      "Telegram akkauntingiz to'liq firibgarlar qo'liga o'tib ketadi",
+      "Faqat ovozingiz hisobga olinadi, akkauntga ta'sir qilmaydi",
+      "Tanishlaringiz tanlovda g'olib bo'ladi",
+      "Sizga bepul Telegram Premium beriladi"
+    ],
+    "correct_index": 0,
+    "explanation": "Telegramdan kelgan 5 xonali kod faqat sizning akkauntingizga kirish uchungina ishlatiladi. Uni hech qaysi sayt yoki botga kiritmang.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 14,
+    "topic": "SMS kodni so'rash",
+    "text": "Notanish shaxs 'Adashib sizning raqamingizga pul o'tkazma kodi ketib qoldi, iltimos aytib yuboring' deb qo'ng'iroq qildi. Bu qanday hiyla?",
+    "options": [
+      "Agar u uzr so'rasa, demak firibgar emas",
+      "Yaxshilik qilish uchun kodni aytish kerak",
+      "Rostdan ham raqamda bitta son adashib ketgan bo'lishi mumkin",
+      "Mening kartamni o'zining to'lov ilovasiga ulab olish uchun qilingan firibgarlik"
+    ],
+    "correct_index": 3,
+    "explanation": "Ko'pincha firibgarlar to'lov tizimiga sizning kartangizni qo'shishda keladigan tasdiqlash kodini 'adashib ketdi' bahonasida so'raydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 15,
+    "topic": "SMS kodni so'rash",
+    "text": "Kuryerlik xizmatidanman degan odam 'Buyurtmangizni yetkazib berish manzilini tasdiqlash uchun SMS kodni ayting' dedi. Nima qilasiz?",
+    "options": [
+      "Faqat birinchi 3 ta raqamini aytaman",
+      "Har qanday SMS kodni kuryerga aytish odatiy hol",
+      "Kuryer kutib qolmasligi uchun matnni o'qimasdan kodni aytaman",
+      "SMS matnini diqqat bilan o'qiyman: agar u bank, Davlat xizmatlari yoki Telegram kodi bo'lsa, aslo bermayman"
+    ],
+    "correct_index": 3,
+    "explanation": "Har doim SMS kimdan va nima maqsadda kelganini o'qing. Firibgarlar bank yoki OneID kodini kuryer kodi deb niqoblaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 16,
+    "topic": "SMS kodni so'rash",
+    "text": "SMS kod kelganda qaysi holatda uni telefon orqali boshqa odamga aytish mumkin?",
+    "options": [
+      "Hech qaysi holatda — bir martalik tasdiqlash kodlari faqat shaxsiy foydalanish uchun",
+      "Faqat o'zini bank direktori deb tanishtirganda",
+      "Faqat kechasi kartadan pul yechilayotgani aytilganda",
+      "Faqat katta mukofot yutib olganingizda"
+    ],
+    "correct_index": 0,
+    "explanation": "Qoida oddiy va istisnosiz: bank, Telegram yoki davlat portallari tasdiqlash kodlari HECH KIMGA aytilmaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 17,
+    "topic": "SMS kodni so'rash",
+    "text": "Telefoningiz qulflangan ekranda (Lock Screen) kiruvchi SMS xabarlar matni to'liq ko'rinib turishi qanday xavf tug'diradi?",
+    "options": [
+      "Telefon begona qo'lga tushsa yoki yonida turgan odam qulfni ochmasdan ham SMS kodni ko'rib olishi mumkin",
+      "Hech qanday xavfi yo'q, bu qulaylik xolos",
+      "Faqat batareya tezroq tugaydi",
+      "SMS xabarlar o'z-o'zidan o'chib ketadi"
+    ],
+    "correct_index": 0,
+    "explanation": "Telefon sozlamalarida qulflangan ekranda bildirishnomalar matnini yashirish (Hide sensitive content) xavfsizlikni sezilarli oshiradi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 18,
+    "topic": "Soxta havolalar",
+    "text": "Sizga 'Prezidentdan 500 000 so'm yordam puli olish uchun shu havolaga kiring: uz-yordam-bonus.xyz' degan xabar keldi. Qanday belgi bu soxta ekanini ko'rsatadi?",
+    "options": [
+      "Yordam puli miqdori kamligi uchun soxta",
+      "Xabarda davlat gerbi rasmi bo'lsa, demak haqiqiy",
+      "Havola juda qisqa bo'lgani uchun xavfsiz",
+      "Rasmiy davlat sayti .gov.uz bilan tugashi kerak, noma'lum .xyz domenga karta kiritish — fishing"
+    ],
+    "correct_index": 3,
+    "explanation": "Davlat va rasmiy tashkilotlar noma'lum domenlar (.xyz, .top, .site) orqali pul tarqatmaydi. Doimo domen nomini tekshiring.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 19,
+    "topic": "Soxta havolalar",
+    "text": "Qaysi manzil soxta (fishing) saytga yaqqol misol bo'la oladi?",
+    "options": [
+      "https://click.uz",
+      "https://payme.uz",
+      "payme-uz-bonus.click-verify.ru",
+      "https://my.gov.uz"
+    ],
+    "correct_index": 2,
+    "explanation": "Firibgarlar tanish brend nomini boshiga yozib, asosiy domenni boshqa manzilga (click-verify.ru) yashiradi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 20,
+    "topic": "Soxta havolalar",
+    "text": "Telegram guruhida 'Yangi yil sovg'alari ro'yxati.apk' nomli fayl tarqatildi. Uni yuklab ochsangiz nima bo'lishi mumkin?",
+    "options": [
+      "APK fayl faqat oddiy matnli hujjat, zarari yo'q",
+      "Telefonga zararli virus o'rnashib, SMS xabarlar, kontaktlar va bank ilovalariga ruxsat oladi",
+      "Rasm va sovg'alar ro'yxati ochiladi",
+      "Antivirus o'zi hamma narsani oldindan to'xtatib qo'yadi"
+    ],
+    "correct_index": 1,
+    "explanation": ".apk — bu rasm yoki hujjat emas, Android dasturi! Noma'lum manbalardan kelgan .apk fayllarni aslo o'rnatmang.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 21,
+    "topic": "Soxta havolalar",
+    "text": "Onlayn bozorda mahsulot sotayotganingizda xaridor 'Yetkazib berish orqali to'ladim, pulni olish uchun shu havolada kartangizni kiriting' deb link yubordi. Bu nima?",
+    "options": [
+      "Xavfsiz bitim tizimi, bemalol karta kiritish mumkin",
+      "Faqat kartada pul bo'lmasa xavfli",
+      "Mashhur fishing sxemasi — havolaga karta va SMS kod kiritsangiz, pulingiz yechib olinadi",
+      "Agar saytda pochta logotipi bo'lsa, ishonish kerak"
+    ],
+    "correct_index": 2,
+    "explanation": "Firibgarlar mashhur pochta yoki e'lon saytlari dizaynini aynan nusxalab soxta sahifa yasaydi. To'lov olish uchun havolaga karta kiritilmaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 22,
+    "topic": "Soxta havolalar",
+    "text": "Sayt manzili boshida qulf belgisi (HTTPS) turgani uning 100% halol va firibgar emasligini kafolatlaydimi?",
+    "options": [
+      "Yo'q, firibgarlar ham o'z soxta saytlariga bepul HTTPS sertifikati o'rnata oladi",
+      "Ha, HTTPS faqat rasmiy banklarga beriladi",
+      "Ha, qulf belgisi bo'lsa karta ma'lumotini bemalol kiritish mumkin",
+      "Faqat yashil rangda bo'lsa firibgarlik bo'lishi mumkin"
+    ],
+    "correct_index": 0,
+    "explanation": "HTTPS faqat trafik shifrlanganini bildiradi, sayt egasining halolligini emas. Asosiy e'tiborni domen nomining to'g'riligiga qarating.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 23,
+    "topic": "Soxta havolalar",
+    "text": "Jamoat joyida (bekatda yoki devorda) 'Bepul Wi-Fi' yoki 'Katta chegirma' deb yopishtirilgan shubhali QR-kodni ko'rdingiz. Xavfi nimada?",
+    "options": [
+      "QR-kod ortida soxta fishing sayti yoki zararli dastur yuklovchi havola yashiringan bo'lishi mumkin",
+      "QR-kod faqat matn ko'rsatadi, zararli havola bo'la olmaydi",
+      "QR-kod faqat telefon kamerasini tekshiradi",
+      "Skaner qilganda hech qanday xavf tug'ilmaydi"
+    ],
+    "correct_index": 0,
+    "explanation": "Firibgarlar haqiqiy QR-kod ustiga o'zlarining soxta QR-kodini yopishtirib ketishi mumkin (quishing). Havolani ochishdan oldin manzilini tekshiring.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 24,
+    "topic": "Soxta havolalar",
+    "text": "Tanishingizdan 'Bu videoda sen chiqibsan, tez ko'r!' degan matn va shubhali havola (yoki .apk fayl) keldi. Qanday yo'l tutasiz?",
+    "options": [
+      "Havolani bosmayman va faylni ochmayman, tanishimga akkaunti buzilganini boshqa usulda xabar beraman",
+      "Qiziqib darhol havolani bosib, Telegramim bilan kiraman",
+      "Boshqa do'stlarimga ham tekshirish uchun tarqataman",
+      "Faylni yuklab olib, keyin o'chirib tashlayman"
+    ],
+    "correct_index": 0,
+    "explanation": "Qiziqish uyg'otuvchi ('bu videoda sensan', 'rasmingni ko'r') xabarlar — Telegram akkauntlarni ommaviy buzishning eng mashhur usuli.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 25,
+    "topic": "Soxta havolalar",
+    "text": "Qisqartirilgan havola (masalan, bit.ly/3xYz9) orqali bank sahifasiga o'tish taklif qilindi. Nima qilish to'g'ri?",
+    "options": [
+      "Darhol bosib, login va parolimni kiritaman",
+      "Bunday havolaga kirmasdan, bankning rasmiy ilovasi yoki manzilini o'zim qo'lda terib kiraman",
+      "Qisqartirilgan havolalar har doim xavfsizroq bo'ladi",
+      "Faqat kechqurun kirsa xavfsiz"
+    ],
+    "correct_index": 1,
+    "explanation": "Qisqartirilgan havolalar haqiqiy domen nomini yashiradi. Moliyaviy xizmatlarga faqat rasmiy ilova yoki ishonchli xatcho'p (bookmark) orqali kiring.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 26,
+    "topic": "Soxta havolalar",
+    "text": "Siz tasodifan soxta havolaga kirib, bank kartangiz ma'lumotlarini kiritib qo'ydingiz. Zudlik bilan nima qilishingiz kerak?",
+    "options": [
+      "Telefonimni o'chirib yoqsam, ma'lumotlar o'chib ketadi",
+      "Bank ilovasi yoki ishonch raqami orqali kartani darhol bloklayman va qayta chiqartiraman",
+      "Hech kimga aytmasdan, ertagacha kutib ko'raman",
+      "Faqat brauzer tarixini tozalab qo'ysam yetarli"
+    ],
+    "correct_index": 1,
+    "explanation": "Har bir soniya muhim: kartani darhol bloklash orqali hisobingizdagi mablag'larni saqlab qolishingiz mumkin.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 27,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "Telegram kanalda '500 ming so'm tashlang, 2 soatda treyding orqali 2 million qilib qaytaramiz, 100% kafolat' deb reklama qilinmoqda. Bu nima?",
+    "options": [
+      "Agar kanalda 50 ming obunachi va ijobiy izohlar bo'lsa, demak rost",
+      "Zamonaviy kriptovalyuta daromadi, sinab ko'rish kerak",
+      "Birinchi marta kam pul tashlab tekshirsa xavfsiz",
+      "Klassik moliyaviy firibgarlik — pulni olgach sizni bloklaydi yoki yana 'komissiya' so'raydi"
+    ],
+    "correct_index": 3,
+    "explanation": "Hech bir qonuniy investitsiya bir necha soatda pulni 2-4 baravar ko'paytirib, 100% kafolat bermaydi. Obunachilar va izohlar soxtalashtiriladi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 28,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "Firibgar investitsiya botida 'foydangiz 5 million bo'ldi, yechib olish uchun 500 ming so'm soliq/komissiya to'lang' deyilmoqda. Nima qilish kerak?",
+    "options": [
+      "Qarz olib bo'lsa ham komissiyani to'lab, foydani yechib olaman",
+      "Hech qanday pul to'lamayman — ekrandagi 'foyda' soxta, yana pul undirish uchun tuzoq",
+      "5 millionni olish uchun 500 mingni tezroq to'layman",
+      "Boshqa kartadan to'lasam pulni berishadi"
+    ],
+    "correct_index": 1,
+    "explanation": "Bu 'ikki karra shilish' usuli: komissiya to'laganingizdan keyin 'verifikatsiya', 'konvertatsiya' deb yana va yana pul talab qilishadi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 29,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "Onlayn platforma 'Do'stlaringizni taklif qiling va ularning to'lovidan har kuni foiz oling, mahsulot sotish shart emas' deb taklif qildi. Bu nimaning belgisi?",
+    "options": [
+      "Moliyaviy piramida — yangi ishtirokchilar oqimi to'xtagan zahoti hamma pulini yo'qotadi",
+      "Eng barqaror va qonuniy biznes modeli",
+      "Bank depozitining zamonaviy ko'rinishi",
+      "Davlat tomonidan kafolatlangan jamg'arma"
+    ],
+    "correct_index": 0,
+    "explanation": "Haqiqiy mahsulot yoki xizmat bo'lmasdan, faqat yangi odam jalb qilish hisobiga daromad va'da qilish — moliyaviy piramidaning aniq belgisidir.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 30,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "'Uyda o'tirib mahsulotlarga layk bosing, kuniga 300 ming so'm' deb boshlangan ishda keyinchalik 'VIP daraja ochish uchun pul kiriting' deyishdi. Bu qanday sxema?",
+    "options": [
+      "Bosqichma-bosqich ishonchga kirish firibgarligi — avval ozgina pul berib, keyin katta mablag'ni olib qo'yishadi",
+      "Haqiqiy frilans ish, VIP daraja sotib olish foydali",
+      "Yirik marketpleyslarning rasmiy reklama dasturi",
+      "Agar birinchi kun 30 ming tashlab bergan bo'lsa, demak 100% halol"
+    ],
+    "correct_index": 0,
+    "explanation": "Firibgarlar ishonch uyg'otish uchun boshida kichik summa (20-50 ming) to'lab beradi, keyin esa 'topshiriqni yakunlash' bahonasida millionlab pul undiradi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 31,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "Ijtimoiy tarmoqda mashhur sportchi yoki bloger 'bu loyiha orqali bir haftada boyib keting' deb gapirayotgan video chiqdi. Nega darhol ishonmaslik kerak?",
+    "options": [
+      "Mashhur odamlar har doim faqat foydali loyihalarni reklama qiladi",
+      "Video sun'iy intellekt (dipfeyk) yordamida soxtalashtirilgan yoki eski intervyuga boshqa ovoz qo'yilgan bo'lishi mumkin",
+      "Videoda ovozi o'xshagani uchun albatta haqiqiy",
+      "Reklama ijtimoiy tarmoqda chiqqani uchun tekshirilgan hisoblanadi"
+    ],
+    "correct_index": 1,
+    "explanation": "Firibgarlar mashhurlar va davlat arboblarining yuz-ovozini AI (dipfeyk) orqali soxtalashtirib soxta investitsiya reklamalari tayyorlaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 32,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "Noma'lum shaxs 'Kriptovalyuta savdosida yordam beraman, faqat kartangiz orqali birovning pullarini o'tkazib tursangiz, 5% ulush beraman' dedi. Bu nimaga olib keladi?",
+    "options": [
+      "Men jinoyatchilar pulini yuvuvchi 'dropper'ga aylanib, jinoiy javobgarlikka tortilishim mumkin",
+      "Faqat begona pullar katta bo'lmasa xavfsiz",
+      "Oson va qonuniy qo'shimcha daromad topaman",
+      "Karta mening nomimda bo'lsa ham, hech qanday javobgarlik yo'q"
+    ],
+    "correct_index": 0,
+    "explanation": "O'z bank kartangizni begonalarga berish yoki noma'lum pullarni o'tkazib berish (dropperlik) firibgarlikka sheriklik sifatida qonun bilan jazolanadi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 33,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "Qonuniy investitsiya taklifini firibgarlikdan ajratishning eng ishonchli usuli qaysi?",
+    "options": [
+      "Boshqa foydalanuvchilar tashlagan to'lov skrinshotlariga ishonish",
+      "Adminning chiroyli va ishonchli gapirishiga ishonish",
+      "Telegram kanaldagi pul dastalari va qimmat mashinalar rasmlariga qarash",
+      "Tashkilotning rasmiy litsenziyasini tekshirish va g'ayritabiiy yuqori kafolatlangan daromadga ishonmaslik"
+    ],
+    "correct_index": 3,
+    "explanation": "To'lov cheklari va hashamatli hayot videolari bir daqiqada soxtalashtiriladi. Faqat rasmiy litsenziyaga ega moliya tashkilotlariga ishoning.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 34,
+    "topic": "\"Pulni ikki baravar qilish\" sxemalari",
+    "text": "'Sizning nomingizga eski kripto-hamyonda 3000 dollar qolib ketgan, faollashtirish uchun 200 ming so'm o'tkazing' degan xabar keldi. Bu qanday holat?",
+    "options": [
+      "Pulni tekshirish uchun 100 ming tashlab ko'raman",
+      "Unutib qo'ygan pulim topilgani uchun darhol to'layman",
+      "Oldindan to'lov undirishga qaratilgan firibgarlik — hech narsa o'tkazmayman",
+      "Bank kartam ma'lumotlarini yuborsam, o'zlari yechib qolganini beradi"
+    ],
+    "correct_index": 2,
+    "explanation": "Mavjud bo'lmagan katta mablag'ni 'faollashtirish' uchun kichik to'lov so'rash — firibgarlarning eng qadimiy va keng tarqalgan hiylasidir.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 35,
+    "topic": "Soxta yutuqlar",
+    "text": "Hech qanday o'yinda qatnashmagansiz, lekin 'Tabriklaymiz! Yangi yil aksiyasida iPhone yutib oldingiz, yetkazib berish uchun 85 ming so'm to'lang' degan xabar keldi. Bu nima?",
+    "options": [
+      "Kuryer kelguncha yarmini oldindan tashlab beraman",
+      "Omadim kelibdi, 85 ming arzimagan pul, darhol to'layman",
+      "Soxta yutuq firibgarligi — qatnashmagan o'yinda yutib bo'lmaydi, pul o'tkazmayman",
+      "Pasportim rasmini yuborib, sovg'ani band qilib qo'yaman"
+    ],
+    "correct_index": 2,
+    "explanation": "Haqiqiy tanlov va aksiyalarda g'olibdan oldindan yetkazib berish, soliq yoki rasmiylashtirish uchun pul talab qilinmaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 36,
+    "topic": "Soxta yutuqlar",
+    "text": "Telegramda 'Yangi yil sovg'asi sifatida bepul Telegram Premium olish uchun bosing' degan havola keldi. Nima qilasiz?",
+    "options": [
+      "10 ta do'stimga tarqatsam ochiladi deb hammasiga yuboraman",
+      "Bu fishing havola — bosmayman, haqiqiy sovg'a to'g'ridan-to'g'ri Telegram ichida rasmiy tugma bilan keladi",
+      "Bepul bo'lgani uchun darhol kirib telefon raqamim va kodimni yozaman",
+      "Boshqa brauzerda ochsam xavfsiz bo'ladi"
+    ],
+    "correct_index": 1,
+    "explanation": "Soxta 'Telegram Premium sovg'asi' — foydalanuvchilar akkauntini o'g'irlash uchun eng ko'p ishlatiladigan tuzoqlardan biridir.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 37,
+    "topic": "Soxta yutuqlar",
+    "text": "Instagramda mashhur do'kon nomiga o'xshash sahifa sizni belgilab, 'G'olib bo'ldingiz, profilimizdagi havola orqali kartangizni ulang' deb yozdi. Qanday tekshirasiz?",
+    "options": [
+      "Do'konning haqiqiy rasmiy sahifasiga o'zim kirib tekshiraman va soxta sahifaga karta ma'lumotimni bermayman",
+      "Yutuq kuyib ketmasligi uchun 5 daqiqa ichida hamma ma'lumotni kiritaman",
+      "Karta raqamim va SMS kodni direct orqali yuboraman",
+      "Yozgan sahifaning nomida do'kon nomi borligi uchun darhol havolaga kiraman"
+    ],
+    "correct_index": 0,
+    "explanation": "Firibgarlar mashhur sahifa nomiga bitta nuqta yoki pastki chiziq qo'shib klon akkaunt ochadi va g'oliblik xabari yuboradi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 38,
+    "topic": "Soxta yutuqlar",
+    "text": "Saytda 'Barabanni aylantiring va 100% sovg'a yuting' o'yini chiqdi. Aylantirdingiz va 10 million so'm chiqdi, yechib olish uchun karta ma'lumoti so'raldi. Bu qanday ishlaydi?",
+    "options": [
+      "Sayt dizayni chiroyli bo'lgani uchun albatta pul beradi",
+      "Baraban hamma uchun ataylab 'katta yutuq' chiqaradigan qilib dasturlangan soxta tuzoqdir",
+      "Eski kartamni kiritsam zarar ko'rmayman",
+      "Mening omadim juda baland ekan, kartamni kiritaman"
+    ],
+    "correct_index": 1,
+    "explanation": "Bunday 'omad barabani' sahifalari har bir kirgan odamga katta yutuq ko'rsatib, karta ma'lumotlarini yoki komissiya pulini o'g'irlaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 39,
+    "topic": "Soxta yutuqlar",
+    "text": "'Siz mashina yutib oldingiz, lekin 12% daromad solig'ini oldindan quyidagi jismoniy shaxs kartasiga o'tkazishingiz kerak' deyildi. Nimasi shubhali?",
+    "options": [
+      "Mashina narxiga qaraganda arzon, to'lab ko'rish kerak",
+      "Faqat soliq foizi noto'g'ri hisoblangan",
+      "Agar chek yuborishsa, demak qonuniy",
+      "Soliq hech qachon jismoniy shaxs kartasiga o'tkazilmaydi va haqiqiy yutuqda oldindan pul so'ralmaydi"
+    ],
+    "correct_index": 3,
+    "explanation": "Davlat soliqlari hech qachon begona shaxsning plastik kartasiga o'tkazilmaydi. Bu 100% firibgarlik.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 40,
+    "topic": "Soxta yutuqlar",
+    "text": "Soxta yutuq xabarlarida nega ko'pincha 'Sovg'ani olishga atigi 10 daqiqa vaqt qoldi!' deb taymer qo'yiladi?",
+    "options": [
+      "Sovg'alar omborda rostdan ham 10 daqiqada tugab qolishi sababli",
+      "Qonun bo'yicha yutuqqa faqat 10 daqiqa beriladi",
+      "Sayt serveri 10 daqiqadan keyin o'chib qolgani uchun",
+      "Foydalanuvchini shoshirib, tekshirishga ulgurmasdan xato qildirish uchun"
+    ],
+    "correct_index": 3,
+    "explanation": "Soxta taymer sahifani yangilasangiz yana boshidan boshlanadi — u faqat psixologik bosim o'tkazish vositasi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 41,
+    "topic": "Soxta yutuqlar",
+    "text": "'Yirik bank 20 yilligi munosabati bilan har bir mijozga 1 million so'm tarqatmoqda, 5 ta guruhga ulashing' degan xabar oldingiz. Nima qilasiz?",
+    "options": [
+      "Havolaga kirib karta raqamimni yozib ko'raman",
+      "Avval tarqatib, keyin bankning rasmiy saytini tekshiraman",
+      "Xabarni tarqatmayman va havolaga kirmayman — bu soxta aksiya va spam",
+      "Boshqalar ham olsin deb barcha guruhlarga yuboraman"
+    ],
+    "correct_index": 2,
+    "explanation": "Bunday zanjirli xabarlar odamlar ishonchidan foydalanib fishing havolani tez tarqatish uchun yaratiladi. Rasmiy yangiliklarni faqat bank saytidan ko'ring.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 42,
+    "topic": "Soxta yutuqlar",
+    "text": "Onlayn o'yinda g'olib bo'lganingizni aytib, sovg'ani rasmiylashtirish uchun pasportingizning ikkala tomoni va u bilan selfi so'rashdi. Bu nima uchun xavfli?",
+    "options": [
+      "Firibgarlar hujjatimdan foydalanib, mening nomimga onlayn mikroqarz, elektron hamyon yoki soxta akkaunt ochishi mumkin",
+      "Hech qanday xavfi yo'q, pasport rasmi bilan hech narsa qilib bo'lmaydi",
+      "Sovg'a berish uchun hamma joyda shunday rasm so'raladi",
+      "Faqat pasport seriyasini berkitmasam xavfli"
+    ],
+    "correct_index": 0,
+    "explanation": "Shaxsni tasdiqlovchi hujjatlar va selfi rasmlarini tekshirilmagan shaxslarga yuborish shaxsiyat o'g'irligiga (identity theft) olib keladi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 43,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Quyidagi parollardan qaysi biri eng kuchli va xavfsiz hisoblanadi?",
+    "options": [
+      "uzbekiston2026",
+      "qwerty12345",
+      "Qish#2026!Archa_9mK",
+      "123456789"
+    ],
+    "correct_index": 2,
+    "explanation": "Kuchli parol kamida 12 ta belgidan iborat bo'lib, katta-kichik harflar, raqamlar va maxsus belgilarni (#, !, _) o'z ichiga oladi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 44,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Telegramda ikki bosqichli tekshiruv (bulutli parol / 2FA) yoqilgan bo'lsa, firibgar SMS kodni qo'lga kiritsa ham nima bo'ladi?",
+    "options": [
+      "SMS kod bo'lsa baribir bemalol kirib oladi",
+      "Bulutli parolni bilmagani uchun akkauntga kira olmaydi",
+      "Akkaunt avtomatik o'chib ketadi",
+      "Faqat rasmlarni ko'ra olmaydi, yozishmalarni o'qiy oladi"
+    ],
+    "correct_index": 1,
+    "explanation": "Ikki bosqichli himoya (2FA) — akkauntingizning ikkinchi qulfi. SMS kod qo'lga kiritilsa ham, maxfiy parolsiz kirib bo'lmaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 45,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Barcha saytlar, pochta va bank ilovalari uchun bitta bir xil parol ishlatish nega xavfli?",
+    "options": [
+      "Telefon xotirasi tez to'lib qoladi",
+      "Bitta kuchsiz saytdan parol sizib chiqsa, jinoyatchilar boshqa barcha muhim akkauntlaringizga ham kira oladi",
+      "Bitta parol ishlatish xavfsiz, hech qanday muammo yo'q",
+      "Parol esdan chiqib qolishi osonlashadi"
+    ],
+    "correct_index": 1,
+    "explanation": "Buzg'unchilar bir saytdan o'g'irlangan login-parolni avtomatik dasturlar orqali boshqa barcha mashhur xizmatlarda sinab ko'radi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 46,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Telegram akkauntingizga begona qurilma ulanganini qayerdan tekshirish va uni chiqarib yuborish mumkin?",
+    "options": [
+      "Profil rasmini almashtirish orqali",
+      "Faqat Telegram ilovasini o'chirib qayta o'rnatish orqali",
+      "Sozlamalar -> Qurilmalar (Devices) bo'limidan begona sessiyani yakunlash orqali",
+      "Buni tekshirishning imkoni yo'q"
+    ],
+    "correct_index": 2,
+    "explanation": "Vaqti-vaqti bilan 'Sozlamalar -> Qurilmalar' bo'limini tekshirib turing va notanish qurilmalarni darhol yakunlang (Terminate).",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 47,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Qaysi ikki bosqichli himoya (2FA) usuli oddiy SMS kodga qaraganda xavfsizroq hisoblanadi?",
+    "options": [
+      "Elektron pochtani parolsiz qoldirish",
+      "Maxfiy savolga o'z ismini yozish",
+      "Authenticator ilovasi (Google Authenticator, Microsoft Authenticator) yoki apparat kaliti",
+      "Tug'ilgan yilni parol qilib qo'yish"
+    ],
+    "correct_index": 2,
+    "explanation": "Authenticator ilovalari har 30 soniyada oflayn yangi kod yaratadi va ularni SIM-karta almashtirish orqali qo'lga kiritib bo'lmaydi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 48,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Parollaringizni saqlash uchun eng xavfsiz usul qaysi?",
+    "options": [
+      "Telefon galereyasida skrinshot qilib saqlash",
+      "Ishonchli parol menejeri (Password Manager) dan foydalanish",
+      "Telegramdagi 'Saqlangan xabarlar' (Saved Messages) ga yozib qo'yish",
+      "Barcha parollarni 11112222 qilib esda saqlash"
+    ],
+    "correct_index": 1,
+    "explanation": "Parol menejerlari barcha parollarni shifrlangan holda saqlaydi. Telegram saqlangan xabarlarida parol saqlash juda xavfli.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 49,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Telegramda 2FA (bulutli parol) o'rnatayotganda tiklash elektron pochtasini (Recovery Email) ulash nima uchun muhim?",
+    "options": [
+      "Telegram tezligini oshirish uchun",
+      "Parolni unutib qo'ysangiz, akkauntingizni yo'qotmasdan qayta tiklash uchun",
+      "Pochta ulash shart emas, parol unutilsa ham bemalol kirsa bo'ladi",
+      "Reklama xabarlarini ko'proq olish uchun"
+    ],
+    "correct_index": 1,
+    "explanation": "Tiklash pochtasi bo'lmasa va bulutli parolni unutsangiz, akkauntga qayta kirish deyarli imkonsiz bo'lib qoladi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  },
+  {
+    "id": 50,
+    "topic": "Parol va ikki bosqichli himoya",
+    "text": "Nega parol sifatida tug'ilgan sana, telefon raqami yoki ismingizni ishlatmaslik kerak?",
+    "options": [
+      "Saytlar o'zbekcha ismlarni qabul qilmaydi",
+      "Tug'ilgan sana eng kuchli parol hisoblanadi",
+      "Raqamli parollar klaviaturada yozishga noqulay",
+      "Bunday shaxsiy ma'lumotlarni firibgarlar ijtimoiy tarmoqlardan oson topib, birinchi bo'lib sinab ko'radi"
+    ],
+    "correct_index": 3,
+    "explanation": "Buzg'unchilar avvalo ism, familiya, tug'ilgan sana va mashhur kombinatsiyalarni tekshiradigan lug'at hujumlaridan foydalanadi.",
+    "total_attempts": 0,
+    "wrong_count": 0
+  }
+];
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try { tg.setHeaderColor("#050b18"); } catch (e) {}
+    }
+
+    const INIT_DATA = tg ? tg.initData : "";
+    const STORAGE_KEY = "kiber_qalqon_v3_data";
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 22; // 138.23
+
+    let state = {
+      serverMode: false,
+      dbEngine: "Lokal",
+      user: { telegram_id: 0, full_name: "Mehmon", is_admin: false, best_score: 0, games_played: 0 },
+      sessionId: null,
+      quizList: [],
+      stepStates: [],
+      currentIndex: 0,
+      currentQuestion: null,
+      currentAnswers: [],
+      displayOptions: [],
+      displayCorrectIndex: 0,
+      score: 0,
+      timeLeft: CONFIG.TIME_PER_QUESTION,
+      timerId: null,
+      answered: false,
+      lastRank: null,
+      adminQuestions: [],
+      adminParticipants: [],
+      selectedParticipantDetail: null,
+      detailFilter: "wrong"
+    };
+
+    // Qor parchalari
+    (function spawnSnow() {
+      const wrap = document.getElementById("snow");
+      for (let i = 0; i < 20; i++) {
+        const f = document.createElement("div");
+        f.className = "flake";
+        const size = (Math.random() * 3.5 + 1.8).toFixed(1);
+        f.style.width = size + "px";
+        f.style.height = size + "px";
+        f.style.left = (Math.random() * 100).toFixed(1) + "%";
+        f.style.animationDuration = (Math.random() * 8 + 7).toFixed(1) + "s";
+        f.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
+        wrap.appendChild(f);
+      }
+    })();
+
+    function launchConfetti() {
+      const box = document.getElementById("confetti");
+      box.innerHTML = "";
+      const colors = ["#10b981", "#38bdf8", "#fbbf24", "#f97316", "#f43f5e", "#a855f7"];
+      for (let i = 0; i < 36; i++) {
+        const p = document.createElement("div");
+        p.className = "confetti-piece";
+        p.style.left = (Math.random() * 100).toFixed(1) + "%";
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.45).toFixed(2) + "s";
+        p.style.animationDuration = (Math.random() * 1.2 + 1.8).toFixed(2) + "s";
+        box.appendChild(p);
+      }
+      setTimeout(() => { box.innerHTML = ""; }, 3400);
+    }
+
+    const ORNAMENTS = [
+      { cx: 100, cy: 52,  color: "#f43f5e" },
+      { cx: 81,  cy: 76,  color: "#fbbf24" },
+      { cx: 119, cy: 78,  color: "#38bdf8" },
+      { cx: 99,  cy: 95,  color: "#c084fc" },
+      { cx: 69,  cy: 112, color: "#fb923c" },
+      { cx: 131, cy: 112, color: "#f472b6" },
+      { cx: 89,  cy: 129, color: "#22d3ee" },
+      { cx: 114, cy: 130, color: "#fde047" },
+      { cx: 64,  cy: 148, color: "#fb7185" },
+      { cx: 136, cy: 148, color: "#34d399" }
+    ];
+
+    function renderTree(elId, litCount, compact = false) {
+      const starLit = litCount >= 10 ? "lit" : "";
+      const bulbs = ORNAMENTS.map((o, idx) => {
+        const isLit = idx < litCount;
+        const style = isLit ? `fill:${o.color}; color:${o.color};` : "";
+        return `<circle class="ornament ${isLit ? 'lit' : ''}" cx="${o.cx}" cy="${o.cy}" r="${isLit ? 7.8 : 6}" style="${style}" />`;
+      }).join("");
+
+      document.getElementById(elId).innerHTML = `
+        <svg class="tree-svg ${compact ? 'compact' : ''}" viewBox="0 0 200 192" aria-label="Yangi yil archasi">
+          <defs>
+            <linearGradient id="tg1_${elId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="tg2_${elId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+            <linearGradient id="tg3_${elId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="100" cy="180" rx="52" ry="7" fill="rgba(16,185,129,0.22)"/>
+          <rect x="88" y="156" width="24" height="23" rx="6" fill="#78350f"/>
+          <polygon points="100,26 52,92 148,92" fill="url(#tg1_${elId})"/>
+          <polygon points="100,56 38,128 162,128" fill="url(#tg2_${elId})"/>
+          <polygon points="100,90 25,162 175,162" fill="url(#tg3_${elId})"/>
+          <path d="M62,82 Q100,96 138,82" fill="none" stroke="rgba(253,224,71,0.42)" stroke-width="2.2" stroke-dasharray="3 5"/>
+          <path d="M48,118 Q100,136 152,118" fill="none" stroke="rgba(56,189,248,0.42)" stroke-width="2.2" stroke-dasharray="3 5"/>
+          <polygon class="star-top ${starLit}" points="100,3 106,17 121,17 109,26 113,40 100,31 87,40 91,26 79,17 94,17"/>
+          ${bulbs}
+        </svg>
+      `;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function haptic(type) {
+      try {
+        if (tg && tg.HapticFeedback) {
+          if (type === "success") tg.HapticFeedback.notificationOccurred("success");
+          else if (type === "error") tg.HapticFeedback.notificationOccurred("error");
+          else tg.HapticFeedback.impactOccurred("light");
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return "";
+      try {
+        const d = new Date(isoStr.includes("T") ? isoStr : isoStr.replace(" ", "T") + "Z");
+        if (isNaN(d.getTime())) return isoStr;
+        const pad = n => String(n).padStart(2, "0");
+        return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      } catch (e) {
+        return isoStr;
+      }
+    }
+
+    function calculateRank(score) {
+      if (score === 10) return { title: "Kiber Qalqon Ustasi", badge: "👑", note: "Mukammal! Sizni firibgarlar alday olmaydi — oltin yulduz yondi!" };
+      if (score >= 8)  return { title: "Kiber Himoyachi", badge: "🛡️", note: "A'lo natija! Kiberxavfsizlik qoidalarini juda yaxshi bilasiz." };
+      if (score >= 5)  return { title: "Hushyor Foydalanuvchi", badge: "⚡", note: "Yaxshi natija! Yana o'ynab barcha 10 ta o'yinchoqni yoqing." };
+      return { title: "Yangi O'rganuvchi", badge: "🌱", note: "Mashq qilib turing — har bir izoh sizni firibgarlardan himoya qiladi." };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.questions) && parsed.questions.length >= 10) {
+            parsed.users = parsed.users || {};
+            parsed.results = parsed.results || [];
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const initial = {
+        questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+        users: {},
+        results: []
+      };
+      saveStore(initial);
+      return initial;
+    }
+
+    function saveStore(store) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    async function apiCall(path, options = {}) {
+      const base = CONFIG.API_BASE_URL.replace(/\/+$/, "");
+      const headers = Object.assign(
+        { "Content-Type": "application/json", "X-Telegram-Init-Data": INIT_DATA },
+        options.headers || {}
+      );
+      const res = await fetch(base + path, Object.assign({}, options, { headers }));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Server xatosi");
+      return data;
+    }
+
+    async function initApp() {
+      if (INIT_DATA && (CONFIG.API_BASE_URL || location.protocol.startsWith("http"))) {
+        try {
+          const me = await apiCall("/api/me");
+          state.serverMode = true;
+          state.dbEngine = me.db_engine || "PostgreSQL";
+          state.user = me;
+          updateHomeUI();
+          return;
+        } catch (e) {
+          state.serverMode = false;
+        }
+      }
+
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const uid = tgUser ? Number(tgUser.id) : 0;
+      const fullName = tgUser
+        ? [tgUser.first_name || "", tgUser.last_name || ""].join(" ").trim() || "Foydalanuvchi"
+        : "Mehmon";
+
+      const store = loadStore();
+      if (uid) {
+        store.users[uid] = { telegram_id: uid, full_name: fullName };
+        saveStore(store);
+      }
+
+      const myResults = store.results.filter(r => Number(r.telegram_id) === uid);
+      const best = myResults.length ? Math.max(...myResults.map(r => r.score)) : 0;
+      const isAdmin = CONFIG.ADMIN_IDS.length === 0 || CONFIG.ADMIN_IDS.includes(uid);
+
+      state.user = {
+        telegram_id: uid,
+        full_name: fullName,
+        is_admin: isAdmin,
+        best_score: best,
+        games_played: myResults.length
+      };
+      updateHomeUI();
+    }
+
+    function updateHomeUI() {
+      const initial = (state.user.full_name || "M").trim().charAt(0).toUpperCase();
+      document.getElementById("user-avatar").textContent = initial;
+      document.getElementById("user-name").textContent = state.user.full_name;
+      document.getElementById("home-best").textContent = `${state.user.best_score} / ${CONFIG.QUESTIONS_PER_GAME}`;
+      document.getElementById("home-games").textContent = state.user.games_played;
+      document.getElementById("btn-admin").style.display = state.user.is_admin ? "flex" : "none";
+      renderTree("home-tree", state.user.best_score, false);
+    }
+
+    // ---------------- QUIZ ----------------
+    function renderStepDots() {
+      const box = document.getElementById("step-dots");
+      box.innerHTML = Array.from({ length: CONFIG.QUESTIONS_PER_GAME }, (_, i) => {
+        let cls = "";
+        if (state.stepStates[i]) cls = state.stepStates[i];
+        else if (i === state.currentIndex) cls = "current";
+        return `<div class="step-dot ${cls}"></div>`;
+      }).join("");
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timeLeft = CONFIG.TIME_PER_QUESTION;
+      updateTimerUI();
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          if (!state.answered) handleAnswer(null);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const wrap = document.getElementById("ring-timer");
+      const txt = document.getElementById("ring-text");
+      const fg = document.getElementById("ring-fg");
+      const safeLeft = Math.max(0, state.timeLeft);
+      txt.textContent = safeLeft;
+      wrap.classList.toggle("urgent", safeLeft <= 5);
+      const ratio = safeLeft / CONFIG.TIME_PER_QUESTION;
+      fg.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function startGame() {
+      haptic("light");
+      state.score = 0;
+      state.currentIndex = 0;
+      state.stepStates = [];
+      state.currentAnswers = [];
+      state.lastRank = null;
+
+      if (state.serverMode) {
+        try {
+          const data = await apiCall("/api/game/start", { method: "POST" });
+          state.sessionId = data.session_id;
+          state.currentQuestion = data.question;
+          state.displayOptions = shuffleArray(data.question.options.map((text, origIdx) => ({ text, origIdx })));
+          showScreen("screen-quiz");
+          renderCurrentQuestion();
+          return;
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      }
+
+      const store = loadStore();
+      if (store.questions.length < CONFIG.QUESTIONS_PER_GAME) {
+        showToast("Bazada kamida 10 ta savol bo'lishi kerak!");
+        return;
+      }
+      state.quizList = shuffleArray(store.questions).slice(0, CONFIG.QUESTIONS_PER_GAME);
+      prepareLocalQuestion();
+      showScreen("screen-quiz");
+      renderCurrentQuestion();
+    }
+
+    function prepareLocalQuestion() {
+      const q = state.quizList[state.currentIndex];
+      state.currentQuestion = q;
+      const pairs = q.options.map((text, origIdx) => ({ text, origIdx }));
+      state.displayOptions = shuffleArray(pairs);
+      state.displayCorrectIndex = state.displayOptions.findIndex(p => p.origIdx === q.correct_index);
+    }
+
+    function renderCurrentQuestion() {
+      state.answered = false;
+      const q = state.currentQuestion;
+      const num = state.currentIndex + 1;
+      const total = CONFIG.QUESTIONS_PER_GAME;
+
+      document.getElementById("quiz-num").textContent = `Savol ${num} / ${total}`;
+      document.getElementById("quiz-score").textContent = `🎄 ${state.score} / ${total}`;
+      document.getElementById("lit-count").textContent = state.score;
+      document.getElementById("q-topic").textContent = q.topic;
+      document.getElementById("q-text").textContent = q.text;
+      renderTree("quiz-tree", state.score, true);
+      renderStepDots();
+
+      const fb = document.getElementById("feedback-box");
+      fb.className = "feedback";
+
+      const letters = ["A", "B", "C", "D"];
+      const box = document.getElementById("options-box");
+      box.innerHTML = "";
+      state.displayOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-key">${letters[idx]}</span><span></span>`;
+        btn.querySelector("span:last-child").textContent = opt.text;
+        btn.onclick = () => handleAnswer(idx);
+        box.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    async function handleAnswer(selectedDisplayIdx) {
+      if (state.answered) return;
+      state.answered = true;
+      stopTimer();
+
+      const buttons = document.querySelectorAll("#options-box .opt-btn");
+      buttons.forEach(b => b.disabled = true);
+
+      let isCorrect = false;
+      let timedOut = selectedDisplayIdx === null;
+      let correctDisplayIdx = state.displayCorrectIndex;
+      let explanation = "";
+      let finished = (state.currentIndex + 1) >= CONFIG.QUESTIONS_PER_GAME;
+
+      if (state.serverMode) {
+        try {
+          const origSelected = selectedDisplayIdx === null ? null : state.displayOptions[selectedDisplayIdx].origIdx;
+          const res = await apiCall("/api/game/answer", {
+            method: "POST",
+            body: JSON.stringify({
+              session_id: state.sessionId,
+              question_id: state.currentQuestion.id,
+              selected_index: origSelected
+            })
+          });
+          isCorrect = res.is_correct;
+          timedOut = res.timed_out;
+          correctDisplayIdx = state.displayOptions.findIndex(p => p.origIdx === res.correct_index);
+          explanation = res.explanation;
+          state.score = res.score;
+          finished = res.finished;
+          state.lastRank = res.rank;
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      } else {
+        const q = state.currentQuestion;
+        isCorrect = (!timedOut) && (selectedDisplayIdx === state.displayCorrectIndex);
+        if (isCorrect) state.score += 1;
+        explanation = q.explanation;
+
+        state.currentAnswers.push({
+          question_id: q.id,
+          topic: q.topic,
+          text: q.text,
+          selected_text: selectedDisplayIdx === null ? null : state.displayOptions[selectedDisplayIdx].text,
+          correct_text: state.displayOptions[state.displayCorrectIndex].text,
+          is_correct: isCorrect,
+          timed_out: timedOut
+        });
+
+        const store = loadStore();
+        const target = store.questions.find(item => item.id === q.id);
+        if (target) {
+          target.total_attempts = (target.total_attempts || 0) + 1;
+          if (!isCorrect) target.wrong_count = (target.wrong_count || 0) + 1;
+        }
+        if (finished) {
+          store.users[state.user.telegram_id] = {
+            telegram_id: state.user.telegram_id,
+            full_name: state.user.full_name
+          };
+          store.results.push({
+            id: Date.now(),
+            telegram_id: state.user.telegram_id,
+            full_name: state.user.full_name,
+            score: state.score,
+            total: CONFIG.QUESTIONS_PER_GAME,
+            played_at: new Date().toISOString(),
+            answers: state.currentAnswers
+          });
+          state.lastRank = calculateRank(state.score);
+          state.user.games_played += 1;
+          if (state.score > state.user.best_score) state.user.best_score = state.score;
+        }
+        saveStore(store);
+      }
+
+      state.stepStates[state.currentIndex] = isCorrect ? "ok" : "bad";
+      renderStepDots();
+
+      document.getElementById("quiz-score").textContent = `🎄 ${state.score} / ${CONFIG.QUESTIONS_PER_GAME}`;
+      document.getElementById("lit-count").textContent = state.score;
+      renderTree("quiz-tree", state.score, true);
+
+      if (buttons[correctDisplayIdx]) buttons[correctDisplayIdx].classList.add("correct");
+      if (selectedDisplayIdx !== null && !isCorrect && buttons[selectedDisplayIdx]) {
+        buttons[selectedDisplayIdx].classList.add("wrong");
+      }
+
+      const fb = document.getElementById("feedback-box");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbDesc = document.getElementById("feedback-desc");
+      const nextBtn = document.getElementById("btn-next");
+
+      if (isCorrect) {
+        haptic("success");
+        fb.className = "feedback show ok";
+        fbTitle.textContent = "✅ To'g'ri! Archada yangi o'yinchoq yondi!";
+      } else if (timedOut) {
+        haptic("error");
+        fb.className = "feedback show bad";
+        fbTitle.textContent = "⏰ Vaqt tugadi!";
+      } else {
+        haptic("error");
+        fb.className = "feedback show bad";
+        fbTitle.textContent = "❌ Noto'g'ri javob";
+      }
+      fbDesc.textContent = explanation;
+
+      if (finished) {
+        nextBtn.textContent = "🏆 Natijani ko'rish";
+        nextBtn.onclick = showResultScreen;
+      } else {
+        nextBtn.textContent = "Keyingi savol ➡️";
+        nextBtn.onclick = goNextQuestion;
+      }
+    }
+
+    async function goNextQuestion() {
+      haptic("light");
+      state.currentIndex += 1;
+
+      if (state.serverMode) {
+        try {
+          const data = await apiCall("/api/game/next", {
+            method: "POST",
+            body: JSON.stringify({ session_id: state.sessionId })
+          });
+          state.currentQuestion = data.question;
+          state.displayOptions = shuffleArray(data.question.options.map((text, origIdx) => ({ text, origIdx })));
+          renderCurrentQuestion();
+          return;
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      }
+
+      prepareLocalQuestion();
+      renderCurrentQuestion();
+    }
+
+    function showResultScreen() {
+      const rank = state.lastRank || calculateRank(state.score);
+      document.getElementById("res-badge").textContent = rank.badge;
+      document.getElementById("res-score").textContent = `${state.score} / ${CONFIG.QUESTIONS_PER_GAME}`;
+      document.getElementById("res-rank").textContent = rank.title;
+      document.getElementById("res-note").textContent = rank.note;
+      renderTree("result-tree", state.score, false);
+      showScreen("screen-result");
+      if (state.score >= 6) launchConfetti();
+
+      if (state.serverMode) {
+        apiCall("/api/me").then(me => { state.user = me; updateHomeUI(); }).catch(() => {});
+      } else {
+        updateHomeUI();
+      }
+    }
+
+    function shareResult() {
+      haptic("light");
+      const rank = state.lastRank || calculateRank(state.score);
+      const botUrl = `https://t.me/${CONFIG.BOT_USERNAME}`;
+      const text = `🛡️🎄 Men "Kiber Qalqon" kiberxavfsizlik viktorinasida ${state.score}/10 ball to'plab "${rank.title}" darajasini oldim! O'zingizni sinab ko'ring:`;
+      const tgShare = `https://t.me/share/url?url=${encodeURIComponent(botUrl)}&text=${encodeURIComponent(text)}`;
+
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(tgShare);
+      } else if (navigator.share) {
+        navigator.share({ title: "Kiber Qalqon", text, url: botUrl }).catch(() => window.open(tgShare, "_blank"));
+      } else {
+        window.open(tgShare, "_blank");
+      }
+    }
+
+    // ---------------- ADMIN DASHBOARD ----------------
+    async function openAdmin() {
+      const banner = document.getElementById("admin-status-banner");
+      if (state.serverMode) {
+        banner.className = "status-banner online";
+        banner.innerHTML = `<span>🟢</span><div><b>Umumiy server bazasi (${escapeHtml(state.dbEngine)})</b> — barcha telefonlardan kirgan qatnashchilar shu yerda jamlanadi.</div>`;
+      } else {
+        banner.className = "status-banner local";
+        banner.innerHTML = `<span>🟡</span><div><b>Lokal rejim:</b> faqat shu qurilmadagi natijalar ko'rinadi. Umumiy baza uchun Render.com ga joylang.</div>`;
+      }
+      showScreen("screen-admin");
+      switchAdminTab("participants");
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("tab-participants").style.display = tab === "participants" ? "block" : "none";
+      document.getElementById("tab-stats").style.display = tab === "stats" ? "block" : "none";
+      document.getElementById("tab-questions").style.display = tab === "questions" ? "block" : "none";
+      document.getElementById("tab-form").style.display = tab === "form" ? "block" : "none";
+
+      if (tab === "participants") {
+        showParticipantsListView();
+        renderAdminParticipants();
+      }
+      if (tab === "stats") renderAdminStats();
+      if (tab === "questions") renderAdminQuestions();
+    }
+
+    function showParticipantsListView() {
+      document.getElementById("participants-list-view").style.display = "block";
+      document.getElementById("participant-detail-view").style.display = "none";
+    }
+
+    async function renderAdminParticipants() {
+      const box = document.getElementById("adm-participants-list");
+      box.innerHTML = `<p class="sub center">Yuklanmoqda...</p>`;
+
+      if (state.serverMode) {
+        try {
+          state.adminParticipants = await apiCall("/api/admin/participants");
+        } catch (err) {
+          box.innerHTML = `<p class="sub">Xatolik: ${escapeHtml(err.message)}</p>`;
+          return;
+        }
+      } else {
+        const store = loadStore();
+        const byUser = {};
+        Object.values(store.users || {}).forEach(u => {
+          byUser[u.telegram_id] = {
+            telegram_id: u.telegram_id,
+            full_name: u.full_name || "Foydalanuvchi",
+            games_played: 0,
+            best_score: 0,
+            total_correct: 0,
+            total_wrong: 0,
+            last_played_at: null
+          };
+        });
+        (store.results || []).forEach(r => {
+          const uid = r.telegram_id;
+          if (!byUser[uid]) {
+            byUser[uid] = {
+              telegram_id: uid,
+              full_name: r.full_name || "Foydalanuvchi",
+              games_played: 0,
+              best_score: 0,
+              total_correct: 0,
+              total_wrong: 0,
+              last_played_at: null
+            };
+          }
+          const p = byUser[uid];
+          const totalQ = r.total || CONFIG.QUESTIONS_PER_GAME;
+          p.games_played += 1;
+          p.best_score = Math.max(p.best_score, r.score);
+          p.total_correct += r.score;
+          p.total_wrong += (totalQ - r.score);
+          p.last_played_at = r.played_at;
+        });
+        state.adminParticipants = Object.values(byUser).sort((a, b) =>
+          (b.best_score - a.best_score) || (b.games_played - a.games_played)
+        );
+      }
+
+      drawParticipantsList();
+    }
+
+    function drawParticipantsList() {
+      const q = (document.getElementById("adm-p-search").value || "").trim().toLowerCase();
+      const filtered = state.adminParticipants.filter(p =>
+        !q || String(p.full_name).toLowerCase().includes(q) || String(p.telegram_id).includes(q)
+      );
+      const box = document.getElementById("adm-participants-list");
+
+      if (!filtered.length) {
+        box.innerHTML = `<p class="sub center" style="padding:18px 0;">Hali qatnashchilar yo'q.</p>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map((p, idx) => {
+        const letter = (p.full_name || "F").trim().charAt(0).toUpperCase();
+        const rankIcon = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        return `
+          <div class="participant-card" onclick="openParticipantDetail(${p.telegram_id})">
+            <div class="p-head">
+              <div class="p-user">
+                <div class="p-avatar">${escapeHtml(letter)}</div>
+                <div style="min-width:0;">
+                  <div class="p-name">${rankIcon} ${escapeHtml(p.full_name)}</div>
+                  <div class="p-id">ID: ${p.telegram_id}</div>
+                </div>
+              </div>
+              <div class="p-score">🏆 ${p.best_score}/10</div>
+            </div>
+            <div class="p-metrics">
+              <span class="m-chip">🎮 ${p.games_played} o'yin</span>
+              <span class="m-chip ok">✅ To'g'ri: ${p.total_correct}</span>
+              <span class="m-chip bad">❌ Xato: ${p.total_wrong}</span>
+            </div>
+            <div style="margin-top:9px; font-size:12px; color:#7dd3fc; font-weight:700;">
+              Qaysi savollarda xato qilganini ko'rish ➡️
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openParticipantDetail = async function(telegramId) {
+      document.getElementById("participants-list-view").style.display = "none";
+      document.getElementById("participant-detail-view").style.display = "block";
+      document.getElementById("participant-attempts-list").innerHTML = `<p class="sub center">Yuklanmoqda...</p>`;
+
+      let detail;
+      if (state.serverMode) {
+        try {
+          detail = await apiCall(`/api/admin/participants/${telegramId}`);
+        } catch (err) {
+          showToast(err.message);
+          showParticipantsListView();
+          return;
+        }
+      } else {
+        const store = loadStore();
+        const userObj = (store.users && store.users[telegramId]) || { telegram_id: telegramId, full_name: "Foydalanuvchi" };
+        const userResults = (store.results || [])
+          .filter(r => Number(r.telegram_id) === Number(telegramId))
+          .slice()
+          .reverse();
+        const totalCorrect = userResults.reduce((s, r) => s + r.score, 0);
+        const totalWrong = userResults.reduce((s, r) => s + ((r.total || CONFIG.QUESTIONS_PER_GAME) - r.score), 0);
+        const bestScore = userResults.length ? Math.max(...userResults.map(r => r.score)) : 0;
+        detail = {
+          telegram_id: userObj.telegram_id,
+          full_name: userObj.full_name,
+          games_played: userResults.length,
+          best_score: bestScore,
+          total_correct: totalCorrect,
+          total_wrong: totalWrong,
+          attempts: userResults.map((r, idx) => ({
+            attempt_number: userResults.length - idx,
+            score: r.score,
+            total: r.total || CONFIG.QUESTIONS_PER_GAME,
+            played_at: r.played_at,
+            answers: r.answers || []
+          }))
+        };
+      }
+
+      state.selectedParticipantDetail = detail;
+      state.detailFilter = "wrong";
+      document.querySelectorAll(".filter-btn").forEach(b =>
+        b.classList.toggle("active", b.dataset.filter === state.detailFilter)
+      );
+      renderParticipantDetailContent();
+    };
+
+    function renderParticipantDetailContent() {
+      const d = state.selectedParticipantDetail;
+      if (!d) return;
+
+      document.getElementById("participant-detail-header").innerHTML = `
+        <div style="margin-bottom:8px;">
+          <div style="font-size:19px; font-weight:900;">👤 ${escapeHtml(d.full_name)}</div>
+          <div style="font-size:12px; color:#94a3b8;">Telegram ID: ${d.telegram_id} • Jami o'yinlar: ${d.games_played} ta</div>
+        </div>
+        <div class="kpi-grid-3">
+          <div class="kpi">
+            <div class="kpi-val">${d.best_score}/10</div>
+            <div class="kpi-lbl">Eng yaxshi</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val green">${d.total_correct}</div>
+            <div class="kpi-lbl">✅ To'g'ri</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val red">${d.total_wrong}</div>
+            <div class="kpi-lbl">❌ Xato</div>
+          </div>
+        </div>
+      `;
+
+      const listBox = document.getElementById("participant-attempts-list");
+      if (!d.attempts || !d.attempts.length) {
+        listBox.innerHTML = `<p class="sub center" style="padding:14px 0;">Bu qatnashchi hali o'yinni yakunlamagan.</p>`;
+        return;
+      }
+
+      listBox.innerHTML = d.attempts.map(att => {
+        const wrongCount = (att.total || 10) - att.score;
+        const answers = att.answers || [];
+        const visibleAnswers = state.detailFilter === "wrong"
+          ? answers.filter(a => !a.is_correct)
+          : answers;
+
+        let bodyHtml = "";
+        if (!answers.length) {
+          bodyHtml = `<p class="sub" style="font-size:12.5px;">Bu o'yin eski versiyada o'ynalgan.</p>`;
+        } else if (!visibleAnswers.length) {
+          bodyHtml = `<p style="color:#6ee7b7; font-weight:700; font-size:13px;">🎉 Bu o'yinda barcha savollarga to'g'ri javob bergan!</p>`;
+        } else {
+          bodyHtml = visibleAnswers.map((a, idx) => {
+            const cls = a.is_correct ? "ok" : "bad";
+            const statusText = a.is_correct
+              ? "✅ To'g'ri javob bergan"
+              : (a.timed_out ? "⏰ Vaqt tugagan (xato)" : "❌ Noto'g'ri javob bergan");
+            const chosenHtml = a.is_correct
+              ? `<div style="margin-top:6px; font-size:12.5px;"><b>Javobi:</b> <span style="color:#86efac;">${escapeHtml(a.selected_text || a.correct_text)}</span></div>`
+              : `<div style="margin-top:6px; font-size:12.5px;">
+                   <div><b>Belgilagan javobi:</b> <span style="color:#fda4af;">${a.timed_out || !a.selected_text ? "Vaqt ichida belgilamagan" : escapeHtml(a.selected_text)}</span></div>
+                   <div style="margin-top:3px;"><b>To'g'ri javob:</b> <span style="color:#86efac;">${escapeHtml(a.correct_text)}</span></div>
+                 </div>`;
+            return `
+              <div class="ans-card ${cls}">
+                <div style="font-weight:900; margin-bottom:2px;">${statusText}</div>
+                <div style="font-size:11.5px; color:#fde047; font-weight:700; margin-bottom:3px;">${escapeHtml(a.topic)}</div>
+                <div><b>${idx + 1}.</b> ${escapeHtml(a.text)}</div>
+                ${chosenHtml}
+              </div>
+            `;
+          }).join("");
+        }
+
+        return `
+          <div class="attempt-card">
+            <div class="attempt-top">
+              <div>
+                <b>🎮 O'yin #${att.attempt_number}</b>
+                <span style="color:#94a3b8; font-size:11.5px;"> • ${formatDate(att.played_at)}</span>
+              </div>
+              <div style="font-weight:800;">
+                <span style="color:#6ee7b7;">✅ ${att.score}</span> /
+                <span style="color:#fda4af;">❌ ${wrongCount}</span>
+              </div>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function renderAdminStats() {
+      let stats;
+      if (state.serverMode) {
+        try {
+          stats = await apiCall("/api/admin/stats");
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      } else {
+        const store = loadStore();
+        const totalGames = store.results.length;
+        const avg = totalGames
+          ? (store.results.reduce((s, r) => s + r.score, 0) / totalGames).toFixed(1)
+          : 0;
+        const missed = [...store.questions]
+          .filter(q => (q.wrong_count || 0) > 0)
+          .sort((a, b) => b.wrong_count - a.wrong_count)
+          .slice(0, 5);
+        stats = {
+          participants_count: Object.keys(store.users).length,
+          total_games: totalGames,
+          average_score: avg,
+          total_questions: store.questions.length,
+          most_missed_questions: missed
+        };
+      }
+
+      document.getElementById("adm-users").textContent = stats.participants_count;
+      document.getElementById("adm-games").textContent = stats.total_games;
+      document.getElementById("adm-avg").textContent = stats.average_score;
+      document.getElementById("adm-qtotal").textContent = stats.total_questions;
+
+      const box = document.getElementById("adm-missed");
+      if (!stats.most_missed_questions.length) {
+        box.innerHTML = `<p class="sub">Hali xato qilingan savollar statistikasi yo'q.</p>`;
+      } else {
+        box.innerHTML = stats.most_missed_questions.map((q, i) => {
+          const pct = q.total_attempts ? Math.round((q.wrong_count / q.total_attempts) * 100) : 0;
+          return `
+            <div class="missed-card">
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:3px;">
+                <b>#${i + 1} • ${q.wrong_count} xato / ${q.total_attempts} urinish</b>
+                <b style="color:#fda4af;">${pct}%</b>
+              </div>
+              <div style="font-size:11.5px; color:#fde047; font-weight:700; margin-bottom:3px;">${escapeHtml(q.topic)}</div>
+              <div>${escapeHtml(q.text)}</div>
+              <div class="err-bar-bg"><div class="err-bar-fill" style="width:${pct}%;"></div></div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function renderAdminQuestions() {
+      if (state.serverMode) {
+        try {
+          state.adminQuestions = await apiCall("/api/admin/questions");
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      } else {
+        state.adminQuestions = [...loadStore().questions].reverse();
+      }
+      drawAdminQuestionList();
+    }
+
+    function drawAdminQuestionList() {
+      const query = (document.getElementById("adm-search").value || "").trim().toLowerCase();
+      const filtered = state.adminQuestions.filter(q =>
+        !query || q.text.toLowerCase().includes(query) || q.topic.toLowerCase().includes(query)
+      );
+      const box = document.getElementById("adm-qlist");
+      if (!filtered.length) {
+        box.innerHTML = `<p class="sub center">Savol topilmadi.</p>`;
+        return;
+      }
+      box.innerHTML = filtered.map(q => `
+        <div class="q-row">
+          <div style="font-size:11.5px; color:#fde047; font-weight:800;">#${q.id} • ${escapeHtml(q.topic)}</div>
+          <div style="margin:5px 0; font-size:14px; font-weight:700; line-height:1.42;">${escapeHtml(q.text)}</div>
+          <div style="font-size:12px; color:#94a3b8;">Urinishlar: ${q.total_attempts || 0} • Xatolar: ${q.wrong_count || 0}</div>
+          <div class="q-row-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editQ(${q.id})">✏️ Tahrirlash</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteQ(${q.id})">🗑️ O'chirish</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.editQ = function(id) {
+      const q = state.adminQuestions.find(x => x.id === id);
+      if (!q) return;
+      document.getElementById("edit-id").value = q.id;
+      document.getElementById("form-heading").textContent = `Savol #${q.id} ni tahrirlash`;
+      document.getElementById("f-topic").value = q.topic;
+      document.getElementById("f-text").value = q.text;
+      document.getElementById("f-opt0").value = q.options[0] || "";
+      document.getElementById("f-opt1").value = q.options[1] || "";
+      document.getElementById("f-opt2").value = q.options[2] || "";
+      document.getElementById("f-opt3").value = q.options[3] || "";
+      document.getElementById("f-correct").value = String(q.correct_index);
+      document.getElementById("f-exp").value = q.explanation;
+      document.getElementById("btn-cancel-q").style.display = "flex";
+      switchAdminTab("form");
+    };
+
+    function resetForm() {
+      document.getElementById("edit-id").value = "";
+      document.getElementById("form-heading").textContent = "Yangi savol qo'shish";
+      ["f-text", "f-opt0", "f-opt1", "f-opt2", "f-opt3", "f-exp"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("f-correct").value = "0";
+      document.getElementById("btn-cancel-q").style.display = "none";
+    }
+
+    window.deleteQ = async function(id) {
+      if (!confirm(`Savol #${id} ni o'chirasizmi?`)) return;
+      if (state.serverMode) {
+        try {
+          await apiCall(`/api/admin/questions/${id}`, { method: "DELETE" });
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      } else {
+        const store = loadStore();
+        if (store.questions.length <= CONFIG.QUESTIONS_PER_GAME) {
+          showToast("Bazada kamida 10 ta savol qolishi kerak!");
+          return;
+        }
+        store.questions = store.questions.filter(q => q.id !== id);
+        saveStore(store);
+      }
+      showToast("Savol o'chirildi");
+      renderAdminQuestions();
+    };
+
+    async function saveQuestion() {
+      const editId = document.getElementById("edit-id").value;
+      const payload = {
+        topic: document.getElementById("f-topic").value,
+        text: document.getElementById("f-text").value.trim(),
+        options: [
+          document.getElementById("f-opt0").value.trim(),
+          document.getElementById("f-opt1").value.trim(),
+          document.getElementById("f-opt2").value.trim(),
+          document.getElementById("f-opt3").value.trim()
+        ],
+        correct_index: Number(document.getElementById("f-correct").value),
+        explanation: document.getElementById("f-exp").value.trim()
+      };
+
+      if (payload.text.length < 5 || payload.options.some(o => !o) || payload.explanation.length < 5) {
+        showToast("Iltimos, barcha maydonlarni to'liq to'ldiring!");
+        return;
+      }
+
+      if (state.serverMode) {
+        try {
+          if (editId) {
+            await apiCall(`/api/admin/questions/${editId}`, { method: "PUT", body: JSON.stringify(payload) });
+            showToast("Savol yangilandi!");
+          } else {
+            await apiCall("/api/admin/questions", { method: "POST", body: JSON.stringify(payload) });
+            showToast("Yangi savol qo'shildi!");
+          }
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      } else {
+        const store = loadStore();
+        if (editId) {
+          const target = store.questions.find(q => q.id === Number(editId));
+          if (target) Object.assign(target, payload);
+          showToast("Savol yangilandi!");
+        } else {
+          const nextId = store.questions.reduce((m, q) => Math.max(m, q.id), 0) + 1;
+          store.questions.push(Object.assign({ id: nextId, total_attempts: 0, wrong_count: 0 }, payload));
+          showToast("Yangi savol qo'shildi!");
+        }
+        saveStore(store);
+      }
+
+      resetForm();
+      switchAdminTab("questions");
+    }
+
+    document.getElementById("btn-start").onclick = startGame;
+    document.getElementById("btn-replay").onclick = startGame;
+    document.getElementById("btn-share").onclick = shareResult;
+    document.getElementById("btn-home").onclick = () => showScreen("screen-home");
+    document.getElementById("btn-admin").onclick = openAdmin;
+    document.getElementById("btn-admin-back").onclick = () => showScreen("screen-home");
+    document.getElementById("btn-back-to-participants").onclick = showParticipantsListView;
+    document.getElementById("adm-p-search").oninput = drawParticipantsList;
+    document.getElementById("btn-save-q").onclick = saveQuestion;
+    document.getElementById("btn-cancel-q").onclick = () => { resetForm(); switchAdminTab("questions"); };
+    document.getElementById("adm-search").oninput = drawAdminQuestionList;
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.tab === "form" && !document.getElementById("edit-id").value) resetForm();
+        switchAdminTab(btn.dataset.tab);
+      };
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.detailFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderParticipantDetailContent();
+      };
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
